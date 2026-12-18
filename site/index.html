@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Копатель котов — игра-кликер онлайн: копай ямы и находи котов</title>
+<meta name="description" content="Копатель котов — бесплатная онлайн-игра-кликер. Копай глубже, находи котов разной редкости, прокачивай лопату от земляной до бедроковой и открывай новые миры. Играй на телефоне и компьютере без установки.">
+<meta name="keywords" content="копатель котов, игра про котов, кликер, копать ямы, онлайн игра, игра в браузере">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kast19755-spec.github.io/cat-digger/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Копатель котов — игра-кликер онлайн">
+<meta property="og:description" content="Копай вниз, находи котов, качай лопату до бедрока. Бесплатно, в браузере.">
+<meta property="og:url" content="https://kast19755-spec.github.io/cat-digger/">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#e8892b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Копатель">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Копатель котов","url":"https://kast19755-spec.github.io/cat-digger/","applicationCategory":"GameApplication","genre":"Кликер","operatingSystem":"Any","inLanguage":"ru","description":"Бесплатная браузерная игра: копай ямы, находи котов, прокачивай лопату и открывай миры.","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f4efe6;--card:#fff;--text:#2a2118;--muted:#7a6c5c;--accent:#e8892b;--ok:#3d9a55;--line:#e3d9c8;--tint:transparent;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140f;--card:#241f18;--text:#f3ebdd;--muted:#a89a86;--line:#3a3227;}}
+:root[data-theme="dark"]{--bg:#17140f;--card:#241f18;--text:#f3ebdd;--muted:#a89a86;--line:#3a3227;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;background:var(--tint);opacity:.2;z-index:-1;pointer-events:none;transition:background .4s}
+main{max-width:520px;margin:0 auto;padding:14px}
+h1{margin:6px 0 2px;font-size:26px}
+.sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-weight:600}
+.stats span{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:14px;overflow-wrap:anywhere}
+#block{height:170px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .05s,background .3s;outline:none}
+#block:active,#block:focus-visible{transform:scale(.97)}
+.bar{height:10px;border-radius:5px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transition:width .1s}
+#msg{min-height:22px;font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 12px;background:var(--ok);color:#fff;cursor:pointer;min-width:104px;touch-action:manipulation}
+button:disabled{background:var(--line);color:var(--muted);cursor:default}
+h2{font-size:17px;margin:0 0 6px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.cats b{padding:3px 8px;border-radius:20px;background:var(--bg)}
+.reset{background:none;color:var(--muted);font-weight:500;text-decoration:underline;min-width:0;padding:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🐱 Копатель котов</h1>
+  <p class="sub" id="sub">Копай вниз, находи котов. Чем глубже, тем они ценнее.</p>
+
+  <div class="card stats">
+    <span id="sCoins"></span><span id="sDepth"></span>
+    <span id="sShovel"></span><span id="sWorld"></span>
+  </div>
+
+  <div class="card">
+    <div id="block" role="button" tabindex="0" aria-label="Копать"><div id="lname"></div><div id="ldepth" style="font-size:14px;font-weight:500"></div></div>
+    <div class="bar"><i id="hp"></i></div>
+    <div id="msg">Нажимай или держи палец на блоке</div>
+  </div>
+
+  <div class="card">
+    <h2>🎒 Коты в рюкзаке: <span id="bagInfo"></span></h2>
+    <div class="cats" id="catList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🛒 Магазин</h2>
+    <div class="row"><span id="tSell"></span><button id="bSell"></button></div>
+    <div class="row"><span id="tShovel"></span><button id="bShovel"></button></div>
+    <div class="row"><span id="tBag"></span><button id="bBag"></button></div>
+  </div>
+
+  <div class="card">
+    <h2>🌍 Миры</h2>
+    <div id="worlds"></div>
+  </div>
+
+
+  <section class="card">
+    <h2>Как играть в «Копатель котов»</h2>
+    <p>Нажимай или держи палец на блоке, чтобы копать. Чем глубже яма, тем реже и дороже коты. Продавай котов в магазине, покупай новые лопаты и расширяй рюкзак.</p>
+    <p>Лопаты идут по порядку: земляная, каменная, железная, золотая, алмазная и бедроковая. Слои земли: земля, камень, железо, золото, алмаз и бедрок. Есть четыре мира: зелёный луг, пустыня, снежная тундра и вулкан, и в каждом следующем коты стоят дороже.</p>
+    <h2>Вопросы и ответы</h2>
+    <p><b>Игра бесплатная?</b> Да, полностью бесплатная, без регистрации и установки.</p>
+    <p><b>Сохраняется ли прогресс?</b> Да, прогресс хранится в твоём браузере.</p>
+    <p><b>Можно играть на телефоне?</b> Да, игра работает на телефоне, планшете и компьютере.</p>
+  </section>
+
+  <button class="reset" id="reset">Сбросить прогресс</button>
+</main>
+
+<script>
+"use strict";
+const SHOVELS=[
+  {n:"Земляная лопата",p:1,price:0},{n:"Каменная лопата",p:2,price:150},{n:"Железная лопата",p:4,price:800},
+  {n:"Золотая лопата",p:8,price:4000},{n:"Алмазная лопата",p:16,price:20000},{n:"Бедроковая лопата",p:60,price:100000}
+];
+const LAYERS=[
+  {n:"Земля",from:0,hp:3,c:"#7a5534"},{n:"Камень",from:10,hp:10,c:"#7d7d84"},{n:"Железо",from:25,hp:30,c:"#b08a78"},
+  {n:"Золото",from:50,hp:80,c:"#d9a928"},{n:"Алмаз",from:100,hp:200,c:"#2fb4cc"},{n:"Бедрок",from:200,hp:600,c:"#26262c"}
+];
+const LM=[1,2,4,8,16,32];
+const RAR=[
+  {n:"Обычный",v:5,w:100,b:0,names:["Мурзик","Барсик","Васька","Рыжик"]},
+  {n:"Редкий",v:20,w:40,b:.6,names:["Снежок","Тигра","Пушок"]},
+  {n:"Эпический",v:80,w:12,b:1.2,names:["Грозовой","Тень","Космокот"]},
+  {n:"Легендарный",v:400,w:3,b:2.5,names:["Золотой Лорд","Король Мяу"]},
+  {n:"Мифический",v:2500,w:.5,b:5,names:["Кот Бездны","Мяу-Дракон"]}
+];
+const WORLDS=[
+  {n:"Зелёный луг",price:0,m:1,bg:"#6cbf4a"},{n:"Пустыня",price:5000,m:3,bg:"#e8c35a"},
+  {n:"Снежная тундра",price:25000,m:8,bg:"#7fb4e8"},{n:"Вулкан",price:100000,m:20,bg:"#e8643a"}
+];
+const BAG_MAX=8,KEY="catdigger_v1";
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("ru-RU");
+const num=(v,min,max)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(max,Math.max(min,v)):min};
+
+let canSave=true;
+const fresh=()=>({coins:0,shovel:0,bag:0,cats:[],world:0,unlocked:[true,false,false,false],depth:[0,0,0,0]});
+function load(){
+  const s=fresh();
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(o&&typeof o==="object"){
+      s.coins=num(o.coins,0,1e15);
+      s.shovel=num(o.shovel,0,SHOVELS.length-1);
+      s.bag=num(o.bag,0,BAG_MAX);
+      s.world=num(o.world,0,WORLDS.length-1);
+      if(Array.isArray(o.unlocked))s.unlocked=WORLDS.map((_,i)=>i===0||o.unlocked[i]===true);
+      if(Array.isArray(o.depth))s.depth=WORLDS.map((_,i)=>num(o.depth[i],0,1e9));
+      if(Array.isArray(o.cats))s.cats=o.cats.filter(c=>c&&RAR[c.r]&&typeof c.n==="string"&&Number.isFinite(Number(c.v))).map(c=>({n:c.n.slice(0,30),r:Number(c.r),v:num(c.v,0,1e12)})).slice(0,10+10*s.bag);
+      if(!s.unlocked[s.world])s.world=0;
+    }
+  }catch(e){}
+  try{localStorage.setItem(KEY+"_t","1");localStorage.removeItem(KEY+"_t")}catch(e){canSave=false}
+  return s;
+}
+let S=load();
+function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;$("sub").textContent="⚠ Прогресс не сохраняется в этом браузере."}}
+if(!canSave)$("sub").textContent="⚠ Прогресс не сохраняется в этом браузере.";
+
+const cap=()=>10+10*S.bag;
+const bagPrice=()=>100*Math.pow(2,S.bag);
+const layerIdx=d=>{let i=0;for(let k=0;k<LAYERS.length;k++)if(d>=LAYERS[k].from)i=k;return i};
+const msg=t=>{$("msg").textContent=t};
+let hp=null;
+
+function rollCat(L){
+  const ws=RAR.map(r=>r.w*(1+L*r.b));
+  let x=Math.random()*ws.reduce((a,b)=>a+b,0);
+  for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0)return i}
+  return ws.length-1;
+}
+
+function dig(){
+  const L0=layerIdx(S.depth[S.world]),L=Math.min(L0,S.shovel),lay=LAYERS[L],blocked=L0>S.shovel;
+  if(hp===null)hp=lay.hp;
+  hp-=SHOVELS[S.shovel].p;
+  if(hp>0){$("hp").style.width=(hp/lay.hp*100)+"%";return}
+  hp=null;if(!blocked)S.depth[S.world]++;
+  if(Math.random()<.2+.04*(L+1)){
+    const k=rollCat(L),r=RAR[k],name=r.names[Math.floor(Math.random()*r.names.length)];
+    const v=Math.floor(r.v*LM[L]*WORLDS[S.world].m);
+    if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
+    else msg("🎒 Рюкзак полон, кот убежал! Продай котов.");
+  }else msg(blocked?"⛏ Глубже нужна лопата получше. Копай здесь и копи монеты!":"");
+  save();render();
+}
+
+/* миры создаём один раз, потом только обновляем */
+const wRows=WORLDS.map((x,i)=>{
+  const row=document.createElement("div");row.className="row";
+  const t=document.createElement("span"),b=document.createElement("button");
+  b.onclick=()=>{
+    if(!S.unlocked[i]){if(S.coins<x.price)return;S.coins-=x.price;S.unlocked[i]=true}
+    S.world=i;hp=null;msg("🌍 Ты в мире «"+x.n+"»");save();render();
+  };
+  row.append(t,b);$("worlds").appendChild(row);
+  return {t,b};
+});
+
+function render(){
+  const d=S.depth[S.world],L0=layerIdx(d),L=Math.min(L0,S.shovel),lay=LAYERS[L],w=WORLDS[S.world];
+  const val=S.cats.reduce((a,c)=>a+c.v,0);
+  $("sCoins").textContent="💰 "+fmt(S.coins);
+  $("sDepth").textContent="🕳 Глубина: "+fmt(d)+" м";
+  $("sShovel").textContent="⛏ "+SHOVELS[S.shovel].n;
+  $("sWorld").textContent="🌍 "+w.n+" (×"+w.m+")";
+  $("block").style.background=lay.c;
+  $("lname").textContent=lay.n;
+  $("ldepth").textContent=L0>S.shovel?"Глубже нужна лопата получше":"Слой "+(L+1)+" из "+LAYERS.length;
+  if(hp===null)$("hp").style.width="100%";
+  document.documentElement.style.setProperty("--tint",w.bg);
+  $("bagInfo").textContent=S.cats.length+"/"+cap()+" (≈"+fmt(val)+" 💰)";
+  const cnt=RAR.map(()=>0);S.cats.forEach(c=>cnt[c.r]++);
+  const box=$("catList");box.textContent="";
+  if(!S.cats.length){const e=document.createElement("span");e.style.color="var(--muted)";e.textContent="Пока пусто";box.appendChild(e)}
+  cnt.forEach((n,k)=>{if(n){const b=document.createElement("b");b.textContent=RAR[k].n+": "+n;box.appendChild(b)}});
+  $("tSell").textContent="Продать всех котов";
+  $("bSell").textContent="+"+fmt(val)+" 💰";$("bSell").disabled=!S.cats.length;
+  const nx=SHOVELS[S.shovel+1];
+  $("tShovel").textContent=nx?"Лопата: "+SHOVELS[S.shovel].n+" → "+nx.n:"Лопата: "+SHOVELS[S.shovel].n+" (максимум!)";
+  $("bShovel").textContent=nx?fmt(nx.price)+" 💰":"МАКС";$("bShovel").disabled=!nx||S.coins<nx.price;
+  const bmax=S.bag>=BAG_MAX;
+  $("tBag").textContent=bmax?"Рюкзак: "+cap()+" котов (максимум!)":"Рюкзак: "+cap()+" → "+(cap()+10)+" котов";
+  $("bBag").textContent=bmax?"МАКС":fmt(bagPrice())+" 💰";$("bBag").disabled=bmax||S.coins<bagPrice();
+  WORLDS.forEach((x,i)=>{
+    const r=wRows[i];
+    r.t.textContent=x.n+" — коты ×"+x.m+" (глубина: "+fmt(S.depth[i])+" м)";
+    if(S.unlocked[i]){r.b.textContent=S.world===i?"Тут":"Войти";r.b.disabled=S.world===i}
+    else{r.b.textContent=fmt(x.price)+" 💰";r.b.disabled=S.coins<x.price}
+  });
+}
+
+$("bSell").onclick=()=>{const v=S.cats.reduce((a,c)=>a+c.v,0);if(!v)return;S.coins+=v;S.cats=[];msg("💰 Продано! +"+fmt(v));save();render()};
+$("bShovel").onclick=()=>{const n=SHOVELS[S.shovel+1];if(n&&S.coins>=n.price){S.coins-=n.price;S.shovel++;hp=null;msg("⛏ Новая лопата: "+n.n);save();render()}};
+$("bBag").onclick=()=>{if(S.bag<BAG_MAX&&S.coins>=bagPrice()){S.coins-=bagPrice();S.bag++;msg("🎒 Рюкзак расширен");save();render()}};
+
+let armed=false,armTimer=null;
+$("reset").onclick=()=>{
+  if(armed){clearTimeout(armTimer);armed=false;S=fresh();hp=null;$("reset").textContent="Сбросить прогресс";msg("Прогресс сброшен");save();render()}
+  else{armed=true;$("reset").textContent="Нажми ещё раз, чтобы стереть всё";armTimer=setTimeout(()=>{armed=false;$("reset").textContent="Сбросить прогресс"},3000)}
+};
+
+/* ввод: удержание, мышь/палец/клавиатура */
+let timer=null;
+const stop=()=>{if(timer!==null){clearInterval(timer);timer=null}};
+const blk=$("block");
+blk.addEventListener("pointerdown",e=>{e.preventDefault();stop();timer=setInterval(dig,250)});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>blk.addEventListener(ev,stop));
+window.addEventListener("pointerup",stop);
+window.addEventListener("blur",stop);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+blk.addEventListener("contextmenu",e=>e.preventDefault());
+blk.addEventListener("click",e=>{if(e.detail>0)dig()});
+blk.addEventListener("keydown",e=>{
+  if(e.key===" "||e.key==="Enter"){
+    e.preventDefault();
+    if(!e.repeat)dig();
+  }
+});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("./sw.js").catch(()=>{})}catch(e){}})}
+</script>
+</body>
+</html>
