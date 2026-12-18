@@ -17,7 +17,8 @@ create policy "Anyone can read cat digger scores"
   using (true);
 
 revoke all on table public.cat_digger_leaderboard from anon, authenticated;
-grant select on table public.cat_digger_leaderboard to anon, authenticated;
+grant select (nickname, deepest, total_earned, best_rarity)
+  on table public.cat_digger_leaderboard to anon, authenticated;
 
 create index if not exists cat_digger_leaderboard_depth_idx
   on public.cat_digger_leaderboard (deepest desc, nickname);

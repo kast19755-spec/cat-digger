@@ -3,6 +3,7 @@
 local.properties
 *.iml
 .idea/
+supabase/.temp/
 .env
 .env.*
 !.env.example

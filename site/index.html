@@ -241,7 +241,7 @@ function renderLeaderboard(rows){
   rows.forEach(row=>{
     const item=document.createElement("li"),entry=document.createElement("div"),name=document.createElement("span"),score=document.createElement("span");
     entry.className="leader-entry";
-    name.textContent=row.nickname+(leaderboardUser&&row.player_id===leaderboardUser.id?" (ты)":"");
+    name.textContent=row.nickname+(row.nickname===$("playerName").value.trim()?" (ты)":"");
     score.textContent=SCORE_BOARDS[activeScoreBoard].format(row);
     entry.append(name,score);item.appendChild(entry);list.appendChild(item);
   });
@@ -255,7 +255,7 @@ async function refreshLeaderboard(){
   try{
     const column=SCORE_BOARDS[activeScoreBoard].column;
     const {data,error}=await leaderboardClient.from("cat_digger_leaderboard")
-      .select("player_id,nickname,deepest,total_earned,best_rarity")
+      .select("nickname,deepest,total_earned,best_rarity")
       .order(column,{ascending:false}).order("nickname",{ascending:true}).limit(10);
     if(error)throw error;
     renderLeaderboard(data||[]);
@@ -296,6 +296,11 @@ async function saveLeaderboardScore(automatic=false){
   }
   try{
     localStorage.setItem(PLAYER_NAME_KEY,nickname);
+    if(!leaderboardUser){
+      const {data,error}=await leaderboardClient.auth.signInAnonymously();
+      if(error)throw error;
+      leaderboardUser=data.user;
+    }
     $("saveScore").disabled=true;
     const {error}=await leaderboardClient.rpc("submit_cat_digger_score",{
       p_nickname:nickname,
@@ -324,13 +329,8 @@ async function connectLeaderboard(){
     if(!window.supabase||typeof window.supabase.createClient!=="function")await loadSupabaseSdk();
     leaderboardClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
     const {data,error}=await leaderboardClient.auth.getSession();
-    if(error)throw error;
-    if(data.session)leaderboardUser=data.session.user;
-    else{
-      const {data:authData,error:authError}=await leaderboardClient.auth.signInAnonymously();
-      if(authError)throw authError;
-      leaderboardUser=authData.user;
-    }
+    if(error)console.warn("Не удалось восстановить сессию; чтение таблицы будет публичным",error);
+    leaderboardUser=data?.session?.user||null;
     $("saveScore").disabled=false;
     $("refreshScores").disabled=false;
     await refreshLeaderboard();
