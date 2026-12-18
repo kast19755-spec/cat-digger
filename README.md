@@ -4,6 +4,8 @@
 
 Играть: https://kast19755-spec.github.io/cat-digger/
 
+Онлайн-рейтинг подключается через Supabase. Инструкция и SQL-схема лежат в `SUPABASE_SETUP.md` и `supabase/schema.sql`.
+
 ## Запуск локально
 
 Открой `site/index.html` в браузере или запусти локальный HTTP-сервер в папке `site`.

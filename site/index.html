@@ -52,6 +52,17 @@ button:disabled{background:var(--line);color:var(--muted);cursor:default}
 h2{font-size:17px;margin:0 0 6px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .cats b{padding:3px 8px;border-radius:20px;background:var(--bg)}
+.player-name{display:grid;gap:6px;margin:10px 0}
+.player-name input{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.leader-actions,.score-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.leader-actions{grid-template-columns:1fr 1fr}
+.score-tabs button{min-width:0;padding:8px 4px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:13px}
+.score-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#leaderboardStatus{min-height:20px;color:var(--muted);font-size:13px;margin:6px 0}
+#leaderboardRows{padding-left:28px;margin:8px 0 0}
+#leaderboardRows li{padding:7px 4px;border-bottom:1px solid var(--line)}
+.leader-entry{display:flex;justify-content:space-between;gap:10px}
+.leader-entry span:last-child{font-weight:700;white-space:nowrap}
 .reset{background:none;color:var(--muted);font-weight:500;text-decoration:underline;min-width:0;padding:4px}
 </style>
 </head>
@@ -88,6 +99,23 @@ h2{font-size:17px;margin:0 0 6px}
     <div id="worlds"></div>
   </div>
 
+  <section class="card" aria-labelledby="leaderboardTitle">
+    <h2 id="leaderboardTitle">🏆 Таблица рекордов</h2>
+    <p id="leaderboardStatus" aria-live="polite">Подключение к онлайн-таблице…</p>
+    <label class="player-name" for="playerName">Твой ник (2–16 символов)
+      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Например, Рыжик">
+    </label>
+    <div class="leader-actions">
+      <button id="saveScore" type="button" disabled>Сохранить рекорд</button>
+      <button id="refreshScores" type="button" disabled>Обновить</button>
+    </div>
+    <div class="score-tabs" role="tablist" aria-label="Категория рекорда">
+      <button type="button" data-score="depth" role="tab" aria-pressed="true">Глубина</button>
+      <button type="button" data-score="earnings" role="tab" aria-pressed="false">Монеты</button>
+      <button type="button" data-score="rarity" role="tab" aria-pressed="false">Редкость</button>
+    </div>
+    <ol id="leaderboardRows" aria-live="polite"></ol>
+  </section>
 
   <section class="card">
     <h2>Как играть в «Копатель котов»</h2>
@@ -102,8 +130,11 @@ h2{font-size:17px;margin:0 0 6px}
   <button class="reset" id="reset">Сбросить прогресс</button>
 </main>
 
+<script src="./supabase-config.js"></script>
 <script>
 "use strict";
+const SUPABASE_CONFIG=window.CAT_DIGGER_SUPABASE_CONFIG||{};
+const SUPABASE_SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js";
 const SHOVELS=[
   {n:"Земляная лопата",p:1,price:0},{n:"Каменная лопата",p:2,price:150},{n:"Железная лопата",p:4,price:800},
   {n:"Золотая лопата",p:8,price:4000},{n:"Алмазная лопата",p:16,price:20000},{n:"Бедроковая лопата",p:60,price:100000}
@@ -130,19 +161,21 @@ const fmt=n=>Number(n).toLocaleString("ru-RU");
 const num=(v,min,max)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(max,Math.max(min,v)):min};
 
 let canSave=true;
-const fresh=()=>({coins:0,shovel:0,bag:0,cats:[],world:0,unlocked:[true,false,false,false],depth:[0,0,0,0]});
+const fresh=()=>({coins:0,totalEarned:0,bestRarity:0,shovel:0,bag:0,cats:[],world:0,unlocked:[true,false,false,false],depth:[0,0,0,0]});
 function load(){
   const s=fresh();
   try{
     const o=JSON.parse(localStorage.getItem(KEY)||"null");
     if(o&&typeof o==="object"){
       s.coins=num(o.coins,0,1e15);
+      s.totalEarned=num(o.totalEarned??o.coins,0,1e15);
       s.shovel=num(o.shovel,0,SHOVELS.length-1);
       s.bag=num(o.bag,0,BAG_MAX);
       s.world=num(o.world,0,WORLDS.length-1);
       if(Array.isArray(o.unlocked))s.unlocked=WORLDS.map((_,i)=>i===0||o.unlocked[i]===true);
       if(Array.isArray(o.depth))s.depth=WORLDS.map((_,i)=>num(o.depth[i],0,1e9));
       if(Array.isArray(o.cats))s.cats=o.cats.filter(c=>c&&RAR[c.r]&&typeof c.n==="string"&&Number.isFinite(Number(c.v))).map(c=>({n:c.n.slice(0,30),r:Number(c.r),v:num(c.v,0,1e12)})).slice(0,10+10*s.bag);
+      s.bestRarity=num(o.bestRarity??s.cats.reduce((best,c)=>Math.max(best,c.r),0),0,RAR.length-1);
       if(!s.unlocked[s.world])s.world=0;
     }
   }catch(e){}
@@ -150,7 +183,7 @@ function load(){
   return s;
 }
 let S=load();
-function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;$("sub").textContent="⚠ Прогресс не сохраняется в этом браузере."}}
+function save(){if(canSave){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;$("sub").textContent="⚠ Прогресс не сохраняется в этом браузере."}}queueLeaderboardSync()}
 if(!canSave)$("sub").textContent="⚠ Прогресс не сохраняется в этом браузере.";
 
 const cap=()=>10+10*S.bag;
@@ -175,7 +208,7 @@ function dig(){
   if(Math.random()<.2+.04*(L+1)){
     const k=rollCat(L),r=RAR[k],name=r.names[Math.floor(Math.random()*r.names.length)];
     const v=Math.floor(r.v*LM[L]*WORLDS[S.world].m);
-    if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
+    if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});S.bestRarity=Math.max(S.bestRarity,k);msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
     else msg("🎒 Рюкзак полон, кот убежал! Продай котов.");
   }else msg(blocked?"⛏ Глубже нужна лопата получше. Копай здесь и копи монеты!":"");
   save();render();
@@ -192,6 +225,121 @@ const wRows=WORLDS.map((x,i)=>{
   row.append(t,b);$("worlds").appendChild(row);
   return {t,b};
 });
+
+const PLAYER_NAME_KEY="catdigger_player_name";
+const SCORE_BOARDS={
+  depth:{column:"deepest",format:r=>fmt(r.deepest)+" м"},
+  earnings:{column:"total_earned",format:r=>fmt(r.total_earned)+" 💰"},
+  rarity:{column:"best_rarity",format:r=>RAR[num(r.best_rarity,0,RAR.length-1)].n}
+};
+let leaderboardClient=null,leaderboardUser=null,activeScoreBoard="depth",leaderboardSyncTimer=null,leaderboardBusy=false;
+function savedPlayerName(){try{return localStorage.getItem(PLAYER_NAME_KEY)||""}catch(e){return ""}}
+function setLeaderboardStatus(text){$("leaderboardStatus").textContent=text}
+function renderLeaderboard(rows){
+  const list=$("leaderboardRows");list.textContent="";
+  if(!rows.length){const item=document.createElement("li");item.textContent="Пока нет рекордов";list.appendChild(item);return}
+  rows.forEach(row=>{
+    const item=document.createElement("li"),entry=document.createElement("div"),name=document.createElement("span"),score=document.createElement("span");
+    entry.className="leader-entry";
+    name.textContent=row.nickname+(leaderboardUser&&row.player_id===leaderboardUser.id?" (ты)":"");
+    score.textContent=SCORE_BOARDS[activeScoreBoard].format(row);
+    entry.append(name,score);item.appendChild(entry);list.appendChild(item);
+  });
+}
+async function refreshLeaderboard(){
+  if(!leaderboardClient)return;
+  if(leaderboardBusy)return;
+  leaderboardBusy=true;
+  $("refreshScores").disabled=true;
+  setLeaderboardStatus("Загружаю рекорды…");
+  try{
+    const column=SCORE_BOARDS[activeScoreBoard].column;
+    const {data,error}=await leaderboardClient.from("cat_digger_leaderboard")
+      .select("player_id,nickname,deepest,total_earned,best_rarity")
+      .order(column,{ascending:false}).order("nickname",{ascending:true}).limit(10);
+    if(error)throw error;
+    renderLeaderboard(data||[]);
+    setLeaderboardStatus("Топ-10 игроков");
+  }catch(e){
+    console.error("Не удалось загрузить таблицу рекордов",e);
+    setLeaderboardStatus("Не удалось загрузить рекорды. Проверь подключение к интернету.");
+  }finally{
+    leaderboardBusy=false;
+    $("refreshScores").disabled=false;
+  }
+}
+function queueLeaderboardSync(){
+  if(!leaderboardClient||!leaderboardUser||!savedPlayerName())return;
+  clearTimeout(leaderboardSyncTimer);
+  leaderboardSyncTimer=setTimeout(()=>{void saveLeaderboardScore(true)},3000);
+}
+function loadSupabaseSdk(){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=SUPABASE_SDK_URL;
+    script.onload=()=>window.supabase&&typeof window.supabase.createClient==="function"?resolve():reject(new Error("Supabase SDK unavailable"));
+    script.onerror=()=>reject(new Error("Supabase SDK could not be loaded"));
+    document.head.appendChild(script);
+  });
+}
+async function saveLeaderboardScore(automatic=false){
+  if(!leaderboardClient||!leaderboardUser)return;
+  const nickname=$("playerName").value.trim().replace(/\s+/g," ");
+  const length=[...nickname].length;
+  if(length<2||length>16||!/^[\p{L}\p{N} _-]+$/u.test(nickname)){
+    setLeaderboardStatus("Ник: 2–16 букв, цифр, пробелов, «_» или «-».");
+    return;
+  }
+  if(Math.max(...S.depth)===0&&S.totalEarned===0){
+    setLeaderboardStatus("Сначала копни блок или продай найденного кота.");
+    return;
+  }
+  try{
+    localStorage.setItem(PLAYER_NAME_KEY,nickname);
+    $("saveScore").disabled=true;
+    const {error}=await leaderboardClient.rpc("submit_cat_digger_score",{
+      p_nickname:nickname,
+      p_deepest:Math.max(...S.depth),
+      p_total_earned:S.totalEarned,
+      p_best_rarity:S.bestRarity
+    });
+    if(error)throw error;
+    await refreshLeaderboard();
+    setLeaderboardStatus(automatic?"Рекорд обновлён автоматически.":"Рекорд сохранён!");
+  }catch(e){
+    console.error("Не удалось сохранить рекорд",e);
+    setLeaderboardStatus("Не удалось сохранить рекорд. Попробуй ещё раз.");
+  }finally{
+    $("saveScore").disabled=false;
+  }
+}
+async function connectLeaderboard(){
+  $("playerName").value=savedPlayerName();
+  if(!SUPABASE_CONFIG.url||!SUPABASE_CONFIG.anonKey){
+    setLeaderboardStatus("Онлайн-рейтинг ещё не подключён.");
+    $("leaderboardRows").textContent="Настрой Supabase, чтобы включить таблицу.";
+    return;
+  }
+  try{
+    if(!window.supabase||typeof window.supabase.createClient!=="function")await loadSupabaseSdk();
+    leaderboardClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
+    const {data,error}=await leaderboardClient.auth.getSession();
+    if(error)throw error;
+    if(data.session)leaderboardUser=data.session.user;
+    else{
+      const {data:authData,error:authError}=await leaderboardClient.auth.signInAnonymously();
+      if(authError)throw authError;
+      leaderboardUser=authData.user;
+    }
+    $("saveScore").disabled=false;
+    $("refreshScores").disabled=false;
+    await refreshLeaderboard();
+    if(savedPlayerName())queueLeaderboardSync();
+  }catch(e){
+    console.error("Не удалось подключиться к онлайн-таблице",e);
+    setLeaderboardStatus("Не удалось подключиться. Проверь настройки Supabase и интернет.");
+  }
+}
 
 function render(){
   const d=S.depth[S.world],L0=layerIdx(d),L=Math.min(L0,S.shovel),lay=LAYERS[L],w=WORLDS[S.world];
@@ -226,9 +374,16 @@ function render(){
   });
 }
 
-$("bSell").onclick=()=>{const v=S.cats.reduce((a,c)=>a+c.v,0);if(!v)return;S.coins+=v;S.cats=[];msg("💰 Продано! +"+fmt(v));save();render()};
+$("bSell").onclick=()=>{const v=S.cats.reduce((a,c)=>a+c.v,0);if(!v)return;S.coins+=v;S.totalEarned=Math.min(1e15,S.totalEarned+v);S.cats=[];msg("💰 Продано! +"+fmt(v));save();render()};
 $("bShovel").onclick=()=>{const n=SHOVELS[S.shovel+1];if(n&&S.coins>=n.price){S.coins-=n.price;S.shovel++;hp=null;msg("⛏ Новая лопата: "+n.n);save();render()}};
 $("bBag").onclick=()=>{if(S.bag<BAG_MAX&&S.coins>=bagPrice()){S.coins-=bagPrice();S.bag++;msg("🎒 Рюкзак расширен");save();render()}};
+$("saveScore").onclick=()=>{void saveLeaderboardScore()};
+$("refreshScores").onclick=()=>{void refreshLeaderboard()};
+document.querySelectorAll("[data-score]").forEach(button=>button.addEventListener("click",()=>{
+  activeScoreBoard=button.dataset.score;
+  document.querySelectorAll("[data-score]").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===button)));
+  void refreshLeaderboard();
+}));
 
 let armed=false,armTimer=null;
 $("reset").onclick=()=>{
@@ -254,6 +409,7 @@ blk.addEventListener("keydown",e=>{
   }
 });
 render();
+void connectLeaderboard();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("./sw.js").catch(()=>{})}catch(e){}})}
 </script>
 </body>
