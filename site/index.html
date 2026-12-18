@@ -120,7 +120,7 @@ h2{font-size:17px;margin:0 0 6px}
   <section class="card">
     <h2>Как играть в «Копатель котов»</h2>
     <p>Нажимай или держи палец на блоке, чтобы копать. Чем глубже яма, тем реже и дороже коты. Продавай котов в магазине, покупай новые лопаты и расширяй рюкзак.</p>
-    <p>В игре 10 миров и 20 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. Лопаты можно улучшать до самых мощных кирок.</p>
+    <p>В игре 10 миров и 50 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. После бедрока идут ещё 30 редких слоёв до «Истока Реальности». Лопаты можно улучшать до самых мощных кирок.</p>
     <h2>Вопросы и ответы</h2>
     <p><b>Игра бесплатная?</b> Да, полностью бесплатная, без регистрации и установки.</p>
     <p><b>Сохраняется ли прогресс?</b> Да, прогресс хранится в твоём браузере.</p>
@@ -143,10 +143,25 @@ const SHOVELS=[
 ];
 const LAYERS=[
   {n:"Земля",from:0,hp:3,c:"#7a5534"},{n:"Камень",from:4,hp:12,c:"#7d7d84"},{n:"Железо",from:8,hp:40,c:"#b08a78"},
-  {n:"Золото",from:12,hp:100,c:"#d9a928"},{n:"Алмаз",from:16,hp:260,c:"#2fb4cc"},{n:"Бедрок",from:20,hp:800,c:"#26262c"}
+  {n:"Золото",from:12,hp:100,c:"#d9a928"},{n:"Алмаз",from:16,hp:260,c:"#2fb4cc"},{n:"Бедрок",from:20,hp:800,c:"#26262c"},
+  {n:"Рубин",from:21,hp:1100,c:"#a91e35"},{n:"Изумруд",from:22,hp:1500,c:"#2ecc71"},
+  {n:"Топаз",from:23,hp:2100,c:"#f39c12"},{n:"Аметист",from:24,hp:2900,c:"#9b59b6"},
+  {n:"Сапфир",from:25,hp:3900,c:"#2864dc"},{n:"Драгоценная глина",from:26,hp:5200,c:"#dc7aa0"},
+  {n:"Кристаллический камень",from:27,hp:7000,c:"#88d8d0"},{n:"Платина",from:28,hp:9300,c:"#d7dde0"},
+  {n:"Титан",from:29,hp:12500,c:"#7389a8"},{n:"Уран",from:30,hp:17000,c:"#82a528"},
+  {n:"Черный обсидиан",from:31,hp:23000,c:"#1f1a2d"},{n:"Метеорит",from:32,hp:31000,c:"#b29b80"},
+  {n:"Космическая сталь",from:33,hp:42000,c:"#7f95ad"},{n:"Кварковый камень",from:34,hp:57000,c:"#d78cff"},
+  {n:"Антиматерия",from:35,hp:78000,c:"#6f35e8"},{n:"Пустотный металл",from:36,hp:105000,c:"#31344e"},
+  {n:"Звездная руда",from:37,hp:145000,c:"#ffd166"},{n:"Небесный кристалл",from:38,hp:195000,c:"#79e6f7"},
+  {n:"Призрачный камень",from:39,hp:265000,c:"#8e9aaf"},{n:"Огненный ядро",from:40,hp:360000,c:"#ff5b35"},
+  {n:"Ледяное сердце",from:41,hp:490000,c:"#a9e8ff"},{n:"Мифрил",from:42,hp:660000,c:"#8dd8c5"},
+  {n:"Адамантит",from:43,hp:900000,c:"#e4d7ff"},{n:"Солнечный металл",from:44,hp:1250000,c:"#ffb703"},
+  {n:"Лунный металл",from:45,hp:1700000,c:"#b7c5ef"},{n:"Котоний",from:46,hp:2300000,c:"#f49bc2"},
+  {n:"Рунический камень",from:47,hp:3100000,c:"#5bd6aa"},{n:"Божественная руда",from:48,hp:4200000,c:"#fff0a6"},
+  {n:"Сердце Вселенной",from:49,hp:6000000,c:"#d24dff"},{n:"Исток Реальности",from:50,hp:9000000,c:"#f6e7ff"}
 ];
-const WORLD_LEVELS=20;
-const LM=[1,2,4,8,16,32];
+const WORLD_LEVELS=50;
+const LM=LAYERS.map((_,i)=>i<6?[1,2,4,8,16,32][i]:32*Math.pow(2,Math.min(i-5,15)));
 const RAR=[
   {n:"Обычный",v:5,w:100,b:0,names:["Мурзик","Барсик","Васька","Рыжик"]},
   {n:"Редкий",v:20,w:40,b:.6,names:["Снежок","Тигра","Пушок"]},
@@ -212,7 +227,7 @@ function rollCat(L){
 
 function dig(){
   const level=S.depth[S.world],worldComplete=level>=WORLD_LEVELS;
-  const L0=layerIdx(level),L=Math.min(L0,S.shovel),lay=LAYERS[L],blocked=L0>S.shovel;
+  const L0=layerIdx(level),L=Math.min(L0,S.shovel),lay=LAYERS[L],blocked=L0>20&&S.shovel<SHOVELS.length-1;
   if(hp===null)hp=lay.hp;
   hp-=SHOVELS[S.shovel].p;
   if(hp>0){$("hp").style.width=(hp/lay.hp*100)+"%";return}
@@ -225,7 +240,7 @@ function dig(){
     if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});S.bestRarity=Math.max(S.bestRarity,k);msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
     else msg("🎒 Рюкзак полон, кот убежал! Продай котов.");
   }else if(blocked)msg("⛏ Для этого уровня нужна сильнее кирка!");
-  else if(worldComplete||levelNow>=WORLD_LEVELS)msg("🏆 Мир пройден до 20 уровня!");
+  else if(worldComplete||levelNow>=WORLD_LEVELS)msg("🏆 Мир пройден до 50 уровня!");
   else msg("");
   save();render();
 }
@@ -364,9 +379,10 @@ function render(){
   $("sDepth").textContent="🕳 Уровень: "+fmt(d)+" / "+WORLD_LEVELS;
   $("sShovel").textContent="⛏ "+SHOVELS[S.shovel].n;
   $("sWorld").textContent="🌍 "+w.n+" (×"+w.m+")";
-  $("block").style.background=lay.c;
-  $("lname").textContent=lay.n;
-  $("ldepth").textContent=d>=WORLD_LEVELS?"Мир пройден — "+lay.n:L0>S.shovel?"Нужна сильнее кирка":"Уровень "+(d+1)+" / "+WORLD_LEVELS+" — "+lay.n;
+  const shownLay=d>=WORLD_LEVELS?LAYERS[LAYERS.length-1]:lay;
+  $("block").style.background=shownLay.c;
+  $("lname").textContent=d>=WORLD_LEVELS?shownLay.n:lay.n;
+  $("ldepth").textContent=d>=WORLD_LEVELS?"Мир пройден — "+shownLay.n:L0>S.shovel?"Нужна сильнее кирка":"Уровень "+(d+1)+" / "+WORLD_LEVELS+" — "+lay.n;
   if(hp===null)$("hp").style.width="100%";
   document.documentElement.style.setProperty("--tint",w.bg);
   $("bagInfo").textContent=S.cats.length+"/"+cap()+" (≈"+fmt(val)+" 💰)";
