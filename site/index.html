@@ -120,7 +120,7 @@ h2{font-size:17px;margin:0 0 6px}
   <section class="card">
     <h2>Как играть в «Копатель котов»</h2>
     <p>Нажимай или держи палец на блоке, чтобы копать. Чем глубже яма, тем реже и дороже коты. Продавай котов в магазине, покупай новые лопаты и расширяй рюкзак.</p>
-    <p>В игре 10 миров и 50 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. После бедрока идут ещё 30 редких слоёв до «Истока Реальности». Лопаты можно улучшать до самых мощных кирок.</p>
+    <p>В игре 10 миров и 150 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. После бедрока идёт более 100 редких слоёв до «Абсолютного Истока». Лопаты можно улучшать до самых мощных космических кирок.</p>
     <h2>Вопросы и ответы</h2>
     <p><b>Игра бесплатная?</b> Да, полностью бесплатная, без регистрации и установки.</p>
     <p><b>Сохраняется ли прогресс?</b> Да, прогресс хранится в твоём браузере.</p>
@@ -139,9 +139,14 @@ const SHOVELS=[
   {n:"Земляная кирка",p:1,price:0},{n:"Деревянная кирка",p:2,price:100},{n:"Каменная кирка",p:4,price:400},
   {n:"Железная кирка",p:8,price:1500},{n:"Золотая кирка",p:16,price:6000},{n:"Алмазная кирка",p:32,price:25000},
   {n:"Изумрудная кирка",p:60,price:100000},{n:"Бедроковая кирка",p:100,price:350000},{n:"Огненная кирка",p:180,price:1200000},
-  {n:"Лунная кирка",p:320,price:5000000},{n:"Космическая кирка",p:600,price:20000000},{n:"Котолопата Легенды",p:1200,price:100000000}
+  {n:"Лунная кирка",p:320,price:5000000},{n:"Космическая кирка",p:600,price:20000000},{n:"Котолопата Легенды",p:1200,price:100000000},
+  {n:"Божественная кирка",p:2200,price:300000000},{n:"Звёздная кирка",p:4000,price:800000000},{n:"Галактическая кирка",p:7500,price:2500000000},
+  {n:"Квантовая кирка",p:14000,price:8000000000},{n:"Пустотная кирка",p:26000,price:25000000000},{n:"Котоядерная кирка",p:48000,price:80000000000},
+  {n:"Руническая кирка",p:90000,price:250000000000},{n:"Астральная кирка",p:170000,price:800000000000},{n:"Кирка Вечности",p:320000,price:2500000000000},
+  {n:"Кирка Создателя",p:600000,price:8000000000000},{n:"Кирка Реальности",p:1100000,price:25000000000000},{n:"Абсолютная котокирка",p:2000000,price:100000000000000}
 ];
-const LAYERS=[
+const WORLD_LEVELS=150;
+const BASE_LAYERS=[
   {n:"Земля",from:0,hp:3,c:"#7a5534"},{n:"Камень",from:4,hp:12,c:"#7d7d84"},{n:"Железо",from:8,hp:40,c:"#b08a78"},
   {n:"Золото",from:12,hp:100,c:"#d9a928"},{n:"Алмаз",from:16,hp:260,c:"#2fb4cc"},{n:"Бедрок",from:20,hp:800,c:"#26262c"},
   {n:"Рубин",from:21,hp:1100,c:"#a91e35"},{n:"Изумруд",from:22,hp:1500,c:"#2ecc71"},
@@ -160,7 +165,25 @@ const LAYERS=[
   {n:"Рунический камень",from:47,hp:3100000,c:"#5bd6aa"},{n:"Божественная руда",from:48,hp:4200000,c:"#fff0a6"},
   {n:"Сердце Вселенной",from:49,hp:6000000,c:"#d24dff"},{n:"Исток Реальности",from:50,hp:9000000,c:"#f6e7ff"}
 ];
-const WORLD_LEVELS=50;
+const LAYER_NAMES=[
+  "Рубиновая душа","Изумрудный мираж","Топазовая пустота","Аметистовый разлом","Сапфировый океан",
+  "Кристальная пропасть","Платиновый поток","Титановый шторм","Урановый след","Обсидиановая ночь",
+  "Метеорный дождь","Космический ржавец","Кварковая пыль","Антиматериальный слой","Пустотный крест",
+  "Звёздный океан","Небесная плита","Призрачный металл","Огненная глубина","Ледяная гравитация",
+  "Мифриловая река","Адамантитовая стена","Солнечная кладка","Лунная кладка","Котониевый пик",
+  "Руническая цитадель","Божественная шахта","Исток грёз","Сердце измерений","Абсолютный срез"
+];
+const LAYERS=BASE_LAYERS.slice();
+for(let level=51;level<=WORLD_LEVELS-1;level++){
+  const tier=level-51;
+  LAYERS.push({
+    n:tier<120?LAYER_NAMES[tier%LAYER_NAMES.length]+" "+(Math.floor(tier/LAYER_NAMES.length)+1):"Сверхслой "+(tier+1),
+    from:level,
+    hp:9000000*Math.pow(1.28,tier),
+    c:["#b5a2ff","#ff8fb1","#82e9de","#ffd166","#8fd3f4","#c77dff","#ff9f1c"][tier%7]
+  });
+}
+LAYERS.push({n:"Абсолютный Исток",from:WORLD_LEVELS,hp:9000000*Math.pow(1.28,99),c:"#fff4cc"});
 const LM=LAYERS.map((_,i)=>i<6?[1,2,4,8,16,32][i]:32*Math.pow(2,Math.min(i-5,15)));
 const RAR=[
   {n:"Обычный",v:5,w:100,b:0,names:["Мурзик","Барсик","Васька","Рыжик"]},
@@ -217,6 +240,7 @@ const bagPrice=()=>100*Math.pow(2,S.bag);
 const layerIdx=d=>{let i=0;for(let k=0;k<LAYERS.length;k++)if(d>=LAYERS[k].from)i=k;return i};
 const msg=t=>{$("msg").textContent=t};
 let hp=null;
+let lastCatAt=-Infinity;
 
 function rollCat(L){
   const ws=RAR.map(r=>r.w*(1+L*r.b));
@@ -227,20 +251,23 @@ function rollCat(L){
 
 function dig(){
   const level=S.depth[S.world],worldComplete=level>=WORLD_LEVELS;
-  const L0=layerIdx(level),L=Math.min(L0,S.shovel),lay=LAYERS[L],blocked=L0>20&&S.shovel<SHOVELS.length-1;
+  const L0=layerIdx(level),L=Math.min(L0,S.shovel),lay=LAYERS[L];
+  const blocked=L0>S.shovel&&S.shovel<SHOVELS.length-1;
   if(hp===null)hp=lay.hp;
   hp-=SHOVELS[S.shovel].p;
   if(hp>0){$("hp").style.width=(hp/lay.hp*100)+"%";return}
   hp=null;
   if(!blocked&&S.depth[S.world]<WORLD_LEVELS)S.depth[S.world]++;
   const levelNow=S.depth[S.world];
-  if(Math.random()<.2+.04*(L+1)){
+  const now=Date.now();
+  if(now-lastCatAt>=700&&Math.random()<.2+.04*(L+1)){
+    lastCatAt=now;
     const k=rollCat(L),r=RAR[k],name=r.names[Math.floor(Math.random()*r.names.length)];
     const v=Math.floor(r.v*LM[L]*WORLDS[S.world].m);
     if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});S.bestRarity=Math.max(S.bestRarity,k);msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
     else msg("🎒 Рюкзак полон, кот убежал! Продай котов.");
   }else if(blocked)msg("⛏ Для этого уровня нужна сильнее кирка!");
-  else if(worldComplete||levelNow>=WORLD_LEVELS)msg("🏆 Мир пройден до 50 уровня!");
+  else if(worldComplete||levelNow>=WORLD_LEVELS)msg("🏆 Мир пройден до 150 уровня!");
   else msg("");
   save();render();
 }
@@ -427,13 +454,17 @@ $("reset").onclick=()=>{
 let timer=null;
 const stop=()=>{if(timer!==null){clearInterval(timer);timer=null}};
 const blk=$("block");
-blk.addEventListener("pointerdown",e=>{e.preventDefault();stop();timer=setInterval(dig,250)});
+blk.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  stop();
+  dig();
+  timer=setInterval(dig,250);
+});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>blk.addEventListener(ev,stop));
 window.addEventListener("pointerup",stop);
 window.addEventListener("blur",stop);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
 blk.addEventListener("contextmenu",e=>e.preventDefault());
-blk.addEventListener("click",e=>{if(e.detail>0)dig()});
 blk.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){
     e.preventDefault();
