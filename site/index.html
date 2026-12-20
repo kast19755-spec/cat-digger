@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Копатель котов — игра-кликер онлайн: копай ямы и находи котов</title>
-<meta name="description" content="Копатель котов — бесплатная онлайн-игра-кликер. Копай глубже, находи котов разной редкости, прокачивай лопату от земляной до бедроковой и открывай новые миры. Играй на телефоне и компьютере без установки.">
+<meta name="claude:search" content="Idle clicker game about digging down and finding cats of 12 rarities. Tap or hold the block, sell cats, buy 2000 shovels and unlock 40 worlds with 2000 levels each. Has sound effects and save transfer. Similar to Cat Digger or Cookie Clicker style mining games.">
+<meta name="description" content="Копатель котов — бесплатная онлайн-игра-кликер. Копай глубже, находи котов разной редкости, прокачивай лопату (2000 видов) и открывай 40 миров. Играй на телефоне и компьютере без установки.">
 <meta name="keywords" content="копатель котов, игра про котов, кликер, копать ямы, онлайн игра, игра в браузере">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://kast19755-spec.github.io/cat-digger/">
@@ -32,7 +33,9 @@
 :root[data-theme="dark"]{--bg:#17140f;--card:#241f18;--text:#f3ebdd;--muted:#a89a86;--line:#3a3227;}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
 body::before{content:"";position:fixed;inset:0;background:var(--tint);opacity:.2;z-index:-1;pointer-events:none;transition:background .4s}
 main{max-width:520px;margin:0 auto;padding:14px}
 h1{margin:6px 0 2px;font-size:26px}
@@ -63,12 +66,18 @@ h2{font-size:17px;margin:0 0 6px}
 #leaderboardRows li{padding:7px 4px;border-bottom:1px solid var(--line)}
 .leader-entry{display:flex;justify-content:space-between;gap:10px}
 .leader-entry span:last-child{font-weight:700;white-space:nowrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.icon{min-width:0;padding:6px 11px;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:18px;line-height:1}
+#worlds{max-height:360px;overflow-y:auto;overscroll-behavior:contain}
+.cats b{border:1px solid var(--line)}
+.savebox{width:100%;font:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
+#saveMsg{min-height:18px;color:var(--muted);font-size:13px;margin-top:6px}
 .reset{background:none;color:var(--muted);font-weight:500;text-decoration:underline;min-width:0;padding:4px}
 </style>
 </head>
 <body>
 <main>
-  <h1>🐱 Копатель котов</h1>
+  <div class="top"><h1>🐱 Копатель котов</h1><button class="icon" id="mute" type="button" aria-label="Звук">🔊</button></div>
   <p class="sub" id="sub">Копай вниз, находи котов. Чем глубже, тем они ценнее.</p>
 
   <div class="card stats">
@@ -91,6 +100,7 @@ h2{font-size:17px;margin:0 0 6px}
     <h2>🛒 Магазин</h2>
     <div class="row"><span id="tSell"></span><button id="bSell"></button></div>
     <div class="row"><span id="tShovel"></span><button id="bShovel"></button></div>
+    <div class="row"><span id="tMax"></span><button id="bMax"></button></div>
     <div class="row"><span id="tBag"></span><button id="bBag"></button></div>
   </div>
 
@@ -120,11 +130,19 @@ h2{font-size:17px;margin:0 0 6px}
   <section class="card">
     <h2>Как играть в «Копатель котов»</h2>
     <p>Нажимай или держи палец на блоке, чтобы копать. Чем глубже яма, тем реже и дороже коты. Продавай котов в магазине, покупай новые лопаты и расширяй рюкзак.</p>
-    <p>В игре 10 миров и 150 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. После бедрока идёт более 100 редких слоёв до «Абсолютного Истока». Лопаты можно улучшать до самых мощных космических кирок.</p>
+    <p>В игре 40 миров и 2000 уровней в каждом мире. Начни с зелёного луга, копай землю и по мере прокачки открывай пустыню, тундру, вулкан и другие миры. После бедрока идут сотни редких слоёв до «Абсолютного Истока». Есть 2000 видов лопат и 12 редкостей котов — от обычных до абсолютных. В игре есть звуки: у каждого слоя и каждой редкости кота свой звук.</p>
     <h2>Вопросы и ответы</h2>
     <p><b>Игра бесплатная?</b> Да, полностью бесплатная, без регистрации и установки.</p>
     <p><b>Сохраняется ли прогресс?</b> Да, прогресс хранится в твоём браузере.</p>
     <p><b>Можно играть на телефоне?</b> Да, игра работает на телефоне, планшете и компьютере.</p>
+  </section>
+
+  <section class="card">
+    <h2>💾 Перенос прогресса</h2>
+    <p class="sub">Старый прогресс подхватывается сам, если открыть игру по прежней ссылке. Для новой ссылки: нажми «Показать код» в старой версии, скопируй код и вставь сюда.</p>
+    <textarea id="saveBox" class="savebox" rows="3" placeholder="Вставь сюда код прогресса" spellcheck="false" autocomplete="off"></textarea>
+    <div class="leader-actions"><button id="bExport" type="button">Показать код</button><button id="bImport" type="button">Загрузить код</button></div>
+    <div id="saveMsg" aria-live="polite"></div>
   </section>
 
   <button class="reset" id="reset">Сбросить прогресс</button>
@@ -135,17 +153,29 @@ h2{font-size:17px;margin:0 0 6px}
 "use strict";
 const SUPABASE_CONFIG=window.CAT_DIGGER_SUPABASE_CONFIG||{};
 const SUPABASE_SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js";
-const SHOVELS=[
-  {n:"Земляная кирка",p:1,price:0},{n:"Деревянная кирка",p:2,price:100},{n:"Каменная кирка",p:4,price:400},
-  {n:"Железная кирка",p:8,price:1500},{n:"Золотая кирка",p:16,price:6000},{n:"Алмазная кирка",p:32,price:25000},
-  {n:"Изумрудная кирка",p:60,price:100000},{n:"Бедроковая кирка",p:100,price:350000},{n:"Огненная кирка",p:180,price:1200000},
-  {n:"Лунная кирка",p:320,price:5000000},{n:"Космическая кирка",p:600,price:20000000},{n:"Котолопата Легенды",p:1200,price:100000000},
-  {n:"Божественная кирка",p:2200,price:300000000},{n:"Звёздная кирка",p:4000,price:800000000},{n:"Галактическая кирка",p:7500,price:2500000000},
-  {n:"Квантовая кирка",p:14000,price:8000000000},{n:"Пустотная кирка",p:26000,price:25000000000},{n:"Котоядерная кирка",p:48000,price:80000000000},
-  {n:"Руническая кирка",p:90000,price:250000000000},{n:"Астральная кирка",p:170000,price:800000000000},{n:"Кирка Вечности",p:320000,price:2500000000000},
-  {n:"Кирка Создателя",p:600000,price:8000000000000},{n:"Кирка Реальности",p:1100000,price:25000000000000},{n:"Абсолютная котокирка",p:2000000,price:100000000000000}
+/* ===== ДАННЫЕ ИГРЫ ===== */
+const SHOVEL_N=2000,WORLD_LEVELS=2000;
+const SHOVELS_BASE=[
+  {n:"Земляная лопата",p:1,price:0},{n:"Деревянная лопата",p:2,price:100},{n:"Каменная лопата",p:4,price:400},
+  {n:"Железная лопата",p:8,price:1500},{n:"Золотая лопата",p:16,price:6000},{n:"Алмазная лопата",p:32,price:25000},
+  {n:"Изумрудная лопата",p:60,price:100000},{n:"Бедроковая лопата",p:100,price:350000},{n:"Огненная лопата",p:180,price:1200000},
+  {n:"Лунная лопата",p:320,price:5000000},{n:"Космическая лопата",p:600,price:20000000},{n:"Котолопата Легенды",p:1200,price:100000000},
+  {n:"Божественная лопата",p:2200,price:300000000},{n:"Звёздная лопата",p:4000,price:800000000},{n:"Галактическая лопата",p:7500,price:2500000000},
+  {n:"Квантовая лопата",p:14000,price:8000000000},{n:"Пустотная лопата",p:26000,price:25000000000},{n:"Котоядерная лопата",p:48000,price:80000000000},
+  {n:"Руническая лопата",p:90000,price:250000000000},{n:"Астральная лопата",p:170000,price:800000000000},{n:"Лопата Вечности",p:320000,price:2500000000000},
+  {n:"Лопата Создателя",p:600000,price:8000000000000},{n:"Лопата Реальности",p:1100000,price:25000000000000},{n:"Абсолютная котолопата",p:2000000,price:100000000000000}
 ];
-const WORLD_LEVELS=150;
+const SH_ADJ=["Кварцевая","Янтарная","Нефритовая","Бирюзовая","Опаловая","Гранатовая","Жемчужная","Коралловая","Лавовая","Грозовая",
+  "Морозная","Ветровая","Теневая","Световая","Призрачная","Кристальная","Магматическая","Солнечная","Лунная","Звёздная",
+  "Туманная","Радужная","Медная","Бронзовая","Серебряная","Платиновая","Титановая","Урановая","Мифриловая","Адамантовая",
+  "Обсидиановая","Метеоритная","Неоновая","Плазменная","Ионная","Фотонная","Нейтронная","Гравитационная","Хроно","Пространственная",
+  "Эфирная","Астральная","Рунная","Древняя","Проклятая","Священная","Королевская","Императорская","Мурлыкающая","Пушистая",
+  "Усатая","Когтистая","Хвостатая","Сверхновая","Туманностная","Галактическая","Вселенская","Бесконечная","Вечная","Абсолютная"];
+const SHOVELS=SHOVELS_BASE.slice();
+for(let i=24;i<SHOVEL_N;i++){
+  const k=i-23,mk=Math.floor((i-24)/SH_ADJ.length)+1;
+  SHOVELS.push({n:SH_ADJ[(i-24)%SH_ADJ.length]+" лопата"+(mk>1?" Mk\u00a0"+mk:""),p:Math.round(2e6*Math.pow(1.07,k)),price:Math.round(1e14*Math.pow(1.075,k))});
+}
 const BASE_LAYERS=[
   {n:"Земля",from:0,hp:3,c:"#7a5534"},{n:"Камень",from:4,hp:12,c:"#7d7d84"},{n:"Железо",from:8,hp:40,c:"#b08a78"},
   {n:"Золото",from:12,hp:100,c:"#d9a928"},{n:"Алмаз",from:16,hp:260,c:"#2fb4cc"},{n:"Бедрок",from:20,hp:800,c:"#26262c"},
@@ -171,44 +201,173 @@ const LAYER_NAMES=[
   "Метеорный дождь","Космический ржавец","Кварковая пыль","Антиматериальный слой","Пустотный крест",
   "Звёздный океан","Небесная плита","Призрачный металл","Огненная глубина","Ледяная гравитация",
   "Мифриловая река","Адамантитовая стена","Солнечная кладка","Лунная кладка","Котониевый пик",
-  "Руническая цитадель","Божественная шахта","Исток грёз","Сердце измерений","Абсолютный срез"
+  "Руническая цитадель","Божественная шахта","Исток грёз","Сердце измерений","Абсолютный срез",
+  "Янтарная жила","Нефритовый свод","Бирюзовая бездна","Опаловый туман","Гранатовый грот",
+  "Жемчужный пласт","Коралловый риф","Лавовая река","Грозовая плита","Тенистый тоннель"
 ];
-const LAYERS=BASE_LAYERS.slice();
+/* LAYERS: каждый уровень глубже 20-го — свой слой; need = номер кирки, нужной для слоя */
+const LAYERS=BASE_LAYERS.map((l,i)=>({n:l.n,from:l.from,need:i,c:l.c}));
+const LAST_BASE=LAYERS.length; // 36
 for(let level=51;level<=WORLD_LEVELS-1;level++){
-  const tier=level-51;
+  const tier=level-51,k=Math.floor(tier/LAYER_NAMES.length);
   LAYERS.push({
-    n:tier<120?LAYER_NAMES[tier%LAYER_NAMES.length]+" "+(Math.floor(tier/LAYER_NAMES.length)+1):"Сверхслой "+(tier+1),
+    n:LAYER_NAMES[tier%LAYER_NAMES.length]+(k>0?" №"+(k+1):""),
     from:level,
-    hp:9000000*Math.pow(1.28,tier),
-    c:["#b5a2ff","#ff8fb1","#82e9de","#ffd166","#8fd3f4","#c77dff","#ff9f1c"][tier%7]
+    need:Math.min(SHOVEL_N-1,LAST_BASE+Math.floor(tier*(SHOVEL_N-1-LAST_BASE)/(WORLD_LEVELS-1-51))),
+    c:"hsl("+((tier*37)%360)+",55%,"+(42+(tier%5)*3)+"%)"
   });
 }
-LAYERS.push({n:"Абсолютный Исток",from:WORLD_LEVELS,hp:9000000*Math.pow(1.28,99),c:"#fff4cc"});
-const LM=LAYERS.map((_,i)=>i<6?[1,2,4,8,16,32][i]:32*Math.pow(2,Math.min(i-5,15)));
+LAYERS.push({n:"Абсолютный Исток",from:WORLD_LEVELS,need:SHOVEL_N-1,c:"#fff4cc"});
+/* уровень -> слой (индекс), быстро */
+const LEVEL_LAYER=new Array(WORLD_LEVELS+1);
+{let k=0;for(let d=0;d<=WORLD_LEVELS;d++){while(k+1<LAYERS.length&&d>=LAYERS[k+1].from)k++;LEVEL_LAYER[d]=k}}
+const needOf=d=>LAYERS[LEVEL_LAYER[Math.min(d,WORLD_LEVELS)]].need;
+/* редкости котов */
 const RAR=[
-  {n:"Обычный",v:5,w:100,b:0,names:["Мурзик","Барсик","Васька","Рыжик"]},
-  {n:"Редкий",v:20,w:40,b:.6,names:["Снежок","Тигра","Пушок"]},
-  {n:"Эпический",v:80,w:12,b:1.2,names:["Грозовой","Тень","Космокот"]},
-  {n:"Легендарный",v:400,w:3,b:2.5,names:["Золотой Лорд","Король Мяу"]},
-  {n:"Мифический",v:2500,w:.5,b:5,names:["Кот Бездны","Мяу-Дракон"]}
+  {n:"Обычный",v:5,w:100,b:0,col:"#9aa0a6",names:["Мурзик","Барсик","Васька","Рыжик","Пушистик","Лапка","Кузя","Мурка"]},
+  {n:"Редкий",v:20,w:40,b:.6,col:"#3d9a55",names:["Снежок","Тигра","Пушок","Дымок","Бусинка","Персик"]},
+  {n:"Эпический",v:80,w:12,b:1.2,col:"#3b82f6",names:["Грозовой","Тень","Космокот","Ураган","Сапфир","Огонёк"]},
+  {n:"Легендарный",v:400,w:3,b:2.5,col:"#f59e0b",names:["Золотой Лорд","Король Мяу","Принцесса Луна","Кот-Самурай"]},
+  {n:"Мифический",v:2500,w:.5,b:5,col:"#ef4444",names:["Кот Бездны","Мяу-Дракон","Феникс-Мурлык","Титан Мурр"]},
+  {n:"Божественный",v:15000,col:"#ffd166",T:150,names:["Кот-Бог","Бастет","Ангел Мурлыка","Хранитель Небес"]},
+  {n:"Космический",v:1e5,col:"#8b5cf6",T:300,names:["Звёздный Скиталец","Комета Мяу","Кот Туманности","Пульсар"]},
+  {n:"Квантовый",v:6e5,col:"#06b6d4",T:500,names:["Кот Шрёдингера","Квантовый Мур","Суперпозиция","Кот Парадокс"]},
+  {n:"Вселенский",v:4e6,col:"#ec4899",T:800,names:["Мяу Вселенной","Кот Мультивселенной","Хранитель Миров"]},
+  {n:"Бесконечный",v:3e7,col:"#14b8a6",T:1100,names:["Кот Бесконечности","Вечный Мурлык","Кот Без Конца"]},
+  {n:"Запредельный",v:2.5e8,col:"#f97316",T:1500,names:["Кот За Гранью","Тень Реальности","Незримый Мяу"]},
+  {n:"Абсолютный",v:2e9,col:"#e11d48",T:1900,names:["Абсолютный Кот","Первокот","Создатель Мяу"]}
 ];
-const WORLDS=[
-  {n:"Зелёный луг",price:0,m:1,bg:"#6cbf4a"},
-  {n:"Пустыня",price:5000,m:3,bg:"#e8c35a"},
-  {n:"Снежная тундра",price:25000,m:8,bg:"#7fb4e8"},
-  {n:"Вулкан",price:100000,m:20,bg:"#e8643a"},
-  {n:"Океанские глубины",price:500000,m:45,bg:"#2878b8"},
-  {n:"Кристальный лес",price:2000000,m:100,bg:"#7d63d4"},
-  {n:"Космическая станция",price:10000000,m:220,bg:"#4e557a"},
-  {n:"Лунная база",price:50000000,m:500,bg:"#9da0a8"},
-  {n:"Адский замок",price:250000000,m:1200,bg:"#a52a2a"},
-  {n:"Остров котов-легенд",price:1000000000,m:3000,bg:"#e8892b"}
+/* миры */
+const WORLDS_BASE=[
+  {n:"Зелёный луг",price:0,m:1,bg:"#6cbf4a"},{n:"Пустыня",price:5000,m:3,bg:"#e8c35a"},
+  {n:"Снежная тундра",price:25000,m:8,bg:"#7fb4e8"},{n:"Вулкан",price:100000,m:20,bg:"#e8643a"},
+  {n:"Океанские глубины",price:500000,m:45,bg:"#2878b8"},{n:"Кристальный лес",price:2000000,m:100,bg:"#7d63d4"},
+  {n:"Космическая станция",price:10000000,m:220,bg:"#4e557a"},{n:"Лунная база",price:50000000,m:500,bg:"#9da0a8"},
+  {n:"Адский замок",price:250000000,m:1200,bg:"#a52a2a"},{n:"Остров котов-легенд",price:1000000000,m:3000,bg:"#e8892b"}
 ];
-const BAG_MAX=8,KEY="catdigger_v1";
+const WORLD_NAMES_NEW=["Грибной лес","Болото","Джунгли","Каньон","Подземные пещеры","Ледяной океан","Радужные облака","Небесный город","Пиратский остров","Заброшенная шахта",
+  "Лавовое озеро","Кладбище котов","Сад Эдема","Город роботов","Неоновый киберпанк","Подводный дворец","Затерянная Атлантида","Лабиринт зеркал","Планета Мяу","Туманность Кошки",
+  "Чёрная дыра","Измерение времени","Мир сладостей","Мир грёз","Храм Бастет","Трон Богов","Кошачий Олимп","Сердце Вселенной","Вечный Мурлык","Абсолютный Мяу"];
+const WORLD_STEP=66,WORLD_T0=15,WORLD_GM=3;
+const worldTier=j=>WORLD_T0+(j-9)*WORLD_STEP;
+const WORLDS=WORLDS_BASE.slice();
+const luckW=(t,r)=>r.T?5*Math.pow(t/r.T,3):r.w*(1+t*r.b);
+/* «типичная» ценность кота: джекпоты реже 1% в расчёт цены не идут */
+const avgRar=t=>{let s=0;const ws=RAR.map(r=>luckW(t,r));for(const w of ws)s+=w;let s2=0,v=0;RAR.forEach((r,i)=>{if(ws[i]/s>=.01){s2+=ws[i];v+=ws[i]*r.v}});return v/s2};
+const AVG_R=SHOVELS.map((_,t)=>avgRar(t));
+for(let j=10;j<40;j++){
+  const t=worldTier(j);
+  WORLDS.push({n:WORLD_NAMES_NEW[j-10],price:Math.round(SHOVELS[Math.min(t,SHOVEL_N-1)].price*3),m:3000*Math.pow(WORLD_GM,j-9),bg:"hsl("+((j*47)%360)+",55%,52%)"});
+}
+/* плавный «эталонный» множитель мира для расчёта цены котов */
+function mmooth(t){
+  if(t>=worldTier(39))return WORLDS[39].m;
+  const j=Math.max(9,Math.floor((t-WORLD_T0)/WORLD_STEP)+9),a=WORLDS[j].m,b=WORLDS[j+1].m;
+  return a*Math.pow(b/a,(t-worldTier(j))/WORLD_STEP);
+}
+const CAT_K=5; /* примерно столько котов нужно на следующую кирку в лучшем мире */
+const LM=SHOVELS.map((s,t)=>t<6?[1,2,4,8,16,32][t]:t<=20?32*Math.pow(2,Math.min(t-5,15)):s.price/(CAT_K*AVG_R[t]*mmooth(t)));
+const PW=SHOVELS.map(s=>s.p);
+const HPT=SHOVELS.map((s,t)=>t<LAST_BASE?BASE_LAYERS[t].hp:4*s.p);
+
+const BAG_MAX=8,KEY="catdigger_v1",MUTE_KEY="catdigger_muted";
+const SCHEMA_V2=SUPABASE_CONFIG.schemaV2===true;
 const $=id=>document.getElementById(id);
-const fmt=n=>Number(n).toLocaleString("ru-RU");
+const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+const fmt=n=>{
+  n=Number(n);if(!Number.isFinite(n))return "∞";
+  if(Math.abs(n)<1e6)return Math.floor(n).toLocaleString("ru-RU");
+  const e=Math.floor(Math.log10(n)/3);
+  if(e<SUF.length){const v=n/Math.pow(10,e*3);return (v<10?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0))+SUF[e]}
+  return n.toExponential(2).replace("e+","e");
+};
+const MAXV=1e300;
 const num=(v,min,max)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(max,Math.max(min,v)):min};
 
+/* ===== ЗВУКИ (Web Audio, без файлов) ===== */
+let AC=null,master=null,muted=false,noiseBuf=null;
+try{muted=localStorage.getItem(MUTE_KEY)==="1"}catch(e){}
+function audio(){
+  if(muted)return null;
+  try{
+    if(!AC){
+      const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;
+      AC=new Ctx();master=AC.createGain();master.gain.value=.55;
+      const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+    }
+    if(AC.state==="suspended")AC.resume();
+    return AC;
+  }catch(e){return null}
+}
+function tone(f,dur,o){
+  o=o||{};const a=audio();if(!a)return;
+  const t=a.currentTime+(o.delay||0),osc=a.createOscillator(),g=a.createGain(),vol=o.vol==null?.2:o.vol;
+  osc.type=o.type||"sine";osc.frequency.setValueAtTime(f,t);
+  if(o.slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,f*o.slide),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+(o.attack||.005));
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  osc.connect(g);g.connect(master);osc.start(t);osc.stop(t+dur+.03);
+}
+function noise(dur,o){
+  o=o||{};const a=audio();if(!a)return;
+  if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=a.currentTime+(o.delay||0),src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  src.buffer=noiseBuf;f.type=o.type||"bandpass";f.frequency.value=o.freq||1000;f.Q.value=o.q||1;
+  g.gain.setValueAtTime(o.vol==null?.2:o.vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(master);src.start(t,Math.random()*.5);src.stop(t+dur+.03);
+}
+/* звук копания зависит от материала слоя; на слом блока — громче */
+function digSound(L0,brk,blocked){
+  const v=brk?1.5:1;
+  if(blocked){tone(110,.12,{type:"sawtooth",vol:.1,slide:.7});noise(.05,{vol:.12,freq:300,type:"lowpass"});return}
+  if(L0===0){noise(.1,{vol:.4*v,freq:260,q:.7,type:"lowpass"});tone(95,.09,{vol:.28*v,slide:.5})}
+  else if(L0===1){noise(.05,{vol:.35*v,freq:2300,q:1.6});tone(190,.06,{type:"square",vol:.07*v,slide:.5})}
+  else if(L0===2){tone(520,.13,{type:"triangle",vol:.2*v,slide:.8});noise(.03,{vol:.22*v,freq:3600,q:2})}
+  else if(L0===3){tone(880,.2,{vol:.2*v});tone(1320,.16,{vol:.1*v,delay:.012})}
+  else if(L0===4){tone(1760,.22,{vol:.15*v});tone(2349,.24,{vol:.1*v,delay:.03});tone(3136,.2,{vol:.06*v,delay:.06})}
+  else if(L0===5){tone(60,.22,{type:"sawtooth",vol:.26*v,slide:.6});noise(.13,{vol:.28*v,freq:120,type:"lowpass"})}
+  else{
+    const base=300+(L0%24)*26,wave=["sine","triangle","square","sawtooth"][Math.floor(L0/24)%4],q=wave==="sine"||wave==="triangle"?1:.5;
+    tone(base,.14,{type:wave,vol:.1*q*v});tone(base*1.5,.17,{vol:.08*v,delay:.02});
+    if(brk)tone(base*2,.2,{vol:.06,delay:.05});
+  }
+}
+/* найден кот: чем выше редкость, тем длиннее и ярче мелодия */
+function catSound(k,delay){
+  delay=delay||0;
+  const scale=[0,4,7,12,16,19,24,28,31,36],n=Math.min(2+Math.ceil(k*.75),10),base=523*Math.pow(2,k/24);
+  const wave=k<3?"sine":k<6?"triangle":k<9?"square":"sawtooth";
+  for(let i=0;i<n;i++)tone(base*Math.pow(2,scale[i]/12),.18+k*.012,{type:wave,vol:wave==="sine"||wave==="triangle"?.16:.07,delay:delay+i*(.075-k*.002)});
+  if(k>=5)for(let i=0;i<3;i++)tone(base*4*Math.pow(2,i/3),.5,{vol:.05,delay:delay+n*.06+i*.05});
+  if(k>=8)tone(70,.6,{type:"sine",vol:.3,delay:delay,slide:.5});
+  if(k>=10)noise(.7,{vol:.12,freq:6000,q:.5,delay:delay+.1,type:"highpass"});
+}
+/* продажа: монетки сыплются + «дзынь» */
+function sellSound(count){
+  const n=Math.min(6+count,22);
+  for(let i=0;i<n;i++)tone(1100+(i%4)*260+Math.random()*180,.07,{type:"square",vol:.05,delay:i*.04});
+  const t=n*.04;
+  tone(1568,.4,{vol:.2,delay:t});tone(2093,.55,{vol:.18,delay:t+.08});tone(2637,.5,{vol:.1,delay:t+.16});
+}
+/* покупка мира: кассовый «дзынь» + фанфара */
+function worldSound(){
+  sellSound(4);
+  [523,659,784,1047].forEach((f,i)=>tone(f,.28,{type:"triangle",vol:.18,delay:.45+i*.1}));
+  [523,659,784,1047].forEach(f=>tone(f,.9,{type:"triangle",vol:.1,delay:.9}));
+}
+function enterWorldSound(){tone(300,.25,{type:"triangle",vol:.15,slide:2.2});tone(600,.25,{vol:.1,delay:.1,slide:1.5})}
+function shovelSound(){tone(330,.35,{type:"triangle",vol:.22,slide:.8});noise(.05,{vol:.3,freq:4200,q:2});tone(660,.3,{vol:.1,delay:.03});tone(990,.3,{vol:.06,delay:.06})}
+function bagSound(){tone(260,.12,{vol:.25,slide:2.5});tone(520,.1,{vol:.12,delay:.08})}
+function fullSound(){tone(200,.15,{type:"square",vol:.1});tone(150,.2,{type:"square",vol:.1,delay:.12})}
+function updateMute(){$("mute").textContent=muted?"🔇":"🔊";$("mute").setAttribute("aria-pressed",String(muted))}
+$("mute").onclick=()=>{
+  muted=!muted;try{localStorage.setItem(MUTE_KEY,muted?"1":"0")}catch(e){}
+  updateMute();if(!muted){audio();tone(880,.12,{vol:.2})}
+};
+updateMute();
+document.addEventListener("pointerdown",()=>{audio()},{passive:true});
+
+/* ===== СОСТОЯНИЕ ===== */
 let canSave=true;
 const fresh=()=>({coins:0,totalEarned:0,bestRarity:0,shovel:0,bag:0,cats:[],world:0,unlocked:WORLDS.map((_,i)=>i===0),depth:WORLDS.map(()=>0)});
 function load(){
@@ -216,14 +375,14 @@ function load(){
   try{
     const o=JSON.parse(localStorage.getItem(KEY)||"null");
     if(o&&typeof o==="object"){
-      s.coins=num(o.coins,0,1e15);
-      s.totalEarned=num(o.totalEarned??o.coins,0,1e15);
+      s.coins=num(o.coins,0,MAXV);
+      s.totalEarned=num(o.totalEarned??o.coins,0,MAXV);
       s.shovel=num(o.shovel,0,SHOVELS.length-1);
       s.bag=num(o.bag,0,BAG_MAX);
       s.world=num(o.world,0,WORLDS.length-1);
       if(Array.isArray(o.unlocked))s.unlocked=WORLDS.map((_,i)=>i===0||o.unlocked[i]===true);
       if(Array.isArray(o.depth))s.depth=WORLDS.map((_,i)=>num(o.depth[i],0,WORLD_LEVELS));
-      if(Array.isArray(o.cats))s.cats=o.cats.filter(c=>c&&RAR[c.r]&&typeof c.n==="string"&&Number.isFinite(Number(c.v))).map(c=>({n:c.n.slice(0,30),r:Number(c.r),v:num(c.v,0,1e12)})).slice(0,10+10*s.bag);
+      if(Array.isArray(o.cats))s.cats=o.cats.filter(c=>c&&RAR[c.r]&&typeof c.n==="string"&&Number.isFinite(Number(c.v))).map(c=>({n:c.n.slice(0,30),r:Number(c.r),v:num(c.v,0,MAXV)})).slice(0,10+10*s.bag);
       s.bestRarity=num(o.bestRarity??s.cats.reduce((best,c)=>Math.max(best,c.r),0),0,RAR.length-1);
       if(!s.unlocked[s.world])s.world=0;
     }
@@ -237,37 +396,50 @@ if(!canSave)$("sub").textContent="⚠ Прогресс не сохраняетс
 
 const cap=()=>10+10*S.bag;
 const bagPrice=()=>100*Math.pow(2,S.bag);
-const layerIdx=d=>{let i=0;for(let k=0;k<LAYERS.length;k++)if(d>=LAYERS[k].from)i=k;return i};
 const msg=t=>{$("msg").textContent=t};
 let hp=null;
 let lastCatAt=-Infinity;
+const DIG_MS=250;   /* одинаковая скорость копания: тап, зажатие, клавиатура — максимум 4 удара в секунду */
+let lastDigAt=-Infinity;
+const nowMs=()=>(typeof performance!=="undefined"?performance.now():Date.now());
 
-function rollCat(L){
-  const ws=RAR.map(r=>r.w*(1+L*r.b));
+function rollCat(t){
+  const ws=RAR.map(r=>luckW(t,r));
   let x=Math.random()*ws.reduce((a,b)=>a+b,0);
   for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0)return i}
   return ws.length-1;
 }
+const layerInfo=d=>{const L0=LEVEL_LAYER[Math.min(d,WORLD_LEVELS)];return {L0,lay:LAYERS[L0],need:LAYERS[L0].need}};
 
 function dig(){
-  const level=S.depth[S.world],worldComplete=level>=WORLD_LEVELS;
-  const L0=layerIdx(level),L=Math.min(L0,S.shovel),lay=LAYERS[L];
-  const blocked=L0>S.shovel&&S.shovel<SHOVELS.length-1;
-  if(hp===null)hp=lay.hp;
-  hp-=SHOVELS[S.shovel].p;
-  if(hp>0){$("hp").style.width=(hp/lay.hp*100)+"%";return}
+  const t0=nowMs();
+  if(t0-lastDigAt<DIG_MS-5)return;   /* общий лимит скорости — зажатие не быстрее обычных нажатий */
+  lastDigAt=t0;
+  const level=S.depth[S.world],done=level>=WORLD_LEVELS;
+  const {L0,need}=layerInfo(level);
+  const blocked=!done&&need>S.shovel;
+  const tier=Math.min(need,S.shovel);
+  if(hp===null)hp=HPT[tier];
+  hp-=PW[S.shovel];
+  digSound(L0,hp<=0,blocked);
+  if(hp>0){$("hp").style.width=(hp/HPT[tier]*100)+"%";return}
   hp=null;
-  if(!blocked&&S.depth[S.world]<WORLD_LEVELS)S.depth[S.world]++;
-  const levelNow=S.depth[S.world];
+  let gained=0;
+  if(!blocked&&!done){
+    /* очень сильная кирка пробивает сразу несколько лёгких уровней */
+    const skip=Math.max(1,Math.min(40,Math.floor(PW[S.shovel]/HPT[tier])));
+    while(gained<skip&&S.depth[S.world]<WORLD_LEVELS&&(gained===0||needOf(S.depth[S.world])<=S.shovel)){S.depth[S.world]++;gained++}
+  }
   const now=Date.now();
-  if(now-lastCatAt>=700&&Math.random()<.2+.04*(L+1)){
+  if(now-lastCatAt>=700&&Math.random()<Math.min(1,.2+.04*(tier+1))){
     lastCatAt=now;
-    const k=rollCat(L),r=RAR[k],name=r.names[Math.floor(Math.random()*r.names.length)];
-    const v=Math.floor(r.v*LM[L]*WORLDS[S.world].m);
-    if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});S.bestRarity=Math.max(S.bestRarity,k);msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰")}
-    else msg("🎒 Рюкзак полон, кот убежал! Продай котов.");
-  }else if(blocked)msg("⛏ Для этого уровня нужна сильнее кирка!");
-  else if(worldComplete||levelNow>=WORLD_LEVELS)msg("🏆 Мир пройден до 150 уровня!");
+    const k=rollCat(tier),r=RAR[k],name=r.names[Math.floor(Math.random()*r.names.length)];
+    const v=Math.floor(Math.min(MAXV,r.v*LM[tier]*WORLDS[S.world].m));
+    if(S.cats.length<cap()){S.cats.push({n:name,r:k,v});S.bestRarity=Math.max(S.bestRarity,k);msg("🐱 "+name+" ("+r.n+") — "+fmt(v)+" 💰");catSound(k,.06)}
+    else{msg("🎒 Рюкзак полон, кот убежал! Продай котов.");fullSound()}
+  }else if(blocked)msg("⛏ Нужна лопата получше: "+SHOVELS[need].n);
+  else if(done||S.depth[S.world]>=WORLD_LEVELS)msg("🏆 Мир пройден до "+WORLD_LEVELS+" уровня!");
+  else if(gained>1)msg("⚡ Лопата пробила сразу "+gained+" уровней!");
   else msg("");
   save();render();
 }
@@ -277,7 +449,8 @@ const wRows=WORLDS.map((x,i)=>{
   const row=document.createElement("div");row.className="row";
   const t=document.createElement("span"),b=document.createElement("button");
   b.onclick=()=>{
-    if(!S.unlocked[i]){if(S.coins<x.price)return;S.coins-=x.price;S.unlocked[i]=true}
+    if(!S.unlocked[i]){if(S.coins<x.price)return;S.coins-=x.price;S.unlocked[i]=true;worldSound()}
+    else enterWorldSound();
     S.world=i;hp=null;msg("🌍 Ты в мире «"+x.n+"»");save();render();
   };
   row.append(t,b);$("worlds").appendChild(row);
@@ -286,7 +459,7 @@ const wRows=WORLDS.map((x,i)=>{
 
 const PLAYER_NAME_KEY="catdigger_player_name";
 const SCORE_BOARDS={
-  depth:{column:"deepest",format:r=>fmt(r.deepest)+" м"},
+  depth:{column:"deepest",format:r=>fmt(r.deepest)+" ур."},
   earnings:{column:"total_earned",format:r=>fmt(r.total_earned)+" 💰"},
   rarity:{column:"best_rarity",format:r=>RAR[num(r.best_rarity,0,RAR.length-1)].n}
 };
@@ -363,8 +536,8 @@ async function saveLeaderboardScore(automatic=false){
     const {error}=await leaderboardClient.rpc("submit_cat_digger_score",{
       p_nickname:nickname,
       p_deepest:Math.max(...S.depth),
-      p_total_earned:S.totalEarned,
-      p_best_rarity:S.bestRarity
+      p_total_earned:Math.floor(Math.min(S.totalEarned,SCHEMA_V2?9e18:1e15)),
+      p_best_rarity:Math.min(S.bestRarity,SCHEMA_V2?RAR.length-1:4)
     });
     if(error)throw error;
     await refreshLeaderboard();
@@ -399,43 +572,56 @@ async function connectLeaderboard(){
   }
 }
 
+function affordableShovels(){
+  let c=S.coins,i=S.shovel,k=0;
+  while(i+1<SHOVELS.length&&c>=SHOVELS[i+1].price){c-=SHOVELS[i+1].price;i++;k++}
+  return k;
+}
 function render(){
-  const d=S.depth[S.world],L0=layerIdx(d),L=Math.min(L0,S.shovel),lay=LAYERS[L],w=WORLDS[S.world];
+  const d=S.depth[S.world],done=d>=WORLD_LEVELS;
+  const {lay,need}=layerInfo(d),blocked=!done&&need>S.shovel,w=WORLDS[S.world];
   const val=S.cats.reduce((a,c)=>a+c.v,0);
   $("sCoins").textContent="💰 "+fmt(S.coins);
   $("sDepth").textContent="🕳 Уровень: "+fmt(d)+" / "+WORLD_LEVELS;
-  $("sShovel").textContent="⛏ "+SHOVELS[S.shovel].n;
-  $("sWorld").textContent="🌍 "+w.n+" (×"+w.m+")";
-  const shownLay=d>=WORLD_LEVELS?LAYERS[LAYERS.length-1]:lay;
-  $("block").style.background=shownLay.c;
-  $("lname").textContent=d>=WORLD_LEVELS?shownLay.n:lay.n;
-  $("ldepth").textContent=d>=WORLD_LEVELS?"Мир пройден — "+shownLay.n:L0>S.shovel?"Нужна сильнее кирка":"Уровень "+(d+1)+" / "+WORLD_LEVELS+" — "+lay.n;
+  $("sShovel").textContent="⛏ "+SHOVELS[S.shovel].n+" (№"+(S.shovel+1)+")";
+  $("sWorld").textContent="🌍 "+w.n+" (×"+fmt(w.m)+")";
+  $("block").style.background=lay.c;
+  $("lname").textContent=lay.n;
+  $("ldepth").textContent=done?"Мир пройден!":blocked?"Нужна лопата: "+SHOVELS[need].n:"Уровень "+(d+1)+" / "+WORLD_LEVELS;
   if(hp===null)$("hp").style.width="100%";
   document.documentElement.style.setProperty("--tint",w.bg);
   $("bagInfo").textContent=S.cats.length+"/"+cap()+" (≈"+fmt(val)+" 💰)";
   const cnt=RAR.map(()=>0);S.cats.forEach(c=>cnt[c.r]++);
   const box=$("catList");box.textContent="";
   if(!S.cats.length){const e=document.createElement("span");e.style.color="var(--muted)";e.textContent="Пока пусто";box.appendChild(e)}
-  cnt.forEach((n,k)=>{if(n){const b=document.createElement("b");b.textContent=RAR[k].n+": "+n;box.appendChild(b)}});
+  cnt.forEach((n,k)=>{if(n){const b=document.createElement("b");b.textContent=RAR[k].n+": "+n;b.style.borderColor=RAR[k].col;b.style.color=RAR[k].col;box.appendChild(b)}});
   $("tSell").textContent="Продать всех котов";
   $("bSell").textContent="+"+fmt(val)+" 💰";$("bSell").disabled=!S.cats.length;
   const nx=SHOVELS[S.shovel+1];
   $("tShovel").textContent=nx?"Лопата: "+SHOVELS[S.shovel].n+" → "+nx.n:"Лопата: "+SHOVELS[S.shovel].n+" (максимум!)";
   $("bShovel").textContent=nx?fmt(nx.price)+" 💰":"МАКС";$("bShovel").disabled=!nx||S.coins<nx.price;
+  const aff=affordableShovels();
+  $("tMax").textContent="Купить лопаты подряд, сколько хватит денег";
+  $("bMax").textContent=nx?(aff>1?"Купить "+aff+" шт.":"Купить 1 шт."):"МАКС";$("bMax").disabled=!nx||aff<1;
   const bmax=S.bag>=BAG_MAX;
   $("tBag").textContent=bmax?"Рюкзак: "+cap()+" котов (максимум!)":"Рюкзак: "+cap()+" → "+(cap()+10)+" котов";
   $("bBag").textContent=bmax?"МАКС":fmt(bagPrice())+" 💰";$("bBag").disabled=bmax||S.coins<bagPrice();
   WORLDS.forEach((x,i)=>{
     const r=wRows[i];
-    r.t.textContent=x.n+" — коты ×"+x.m+" (уровень: "+fmt(S.depth[i])+" / "+WORLD_LEVELS+")";
+    r.t.textContent=(i+1)+". "+x.n+" — коты ×"+fmt(x.m)+" (уровень: "+fmt(S.depth[i])+" / "+WORLD_LEVELS+")";
     if(S.unlocked[i]){r.b.textContent=S.world===i?"Тут":"Войти";r.b.disabled=S.world===i}
     else{r.b.textContent=fmt(x.price)+" 💰";r.b.disabled=S.coins<x.price}
   });
 }
 
-$("bSell").onclick=()=>{const v=S.cats.reduce((a,c)=>a+c.v,0);if(!v)return;S.coins+=v;S.totalEarned=Math.min(1e15,S.totalEarned+v);S.cats=[];msg("💰 Продано! +"+fmt(v));save();render()};
-$("bShovel").onclick=()=>{const n=SHOVELS[S.shovel+1];if(n&&S.coins>=n.price){S.coins-=n.price;S.shovel++;hp=null;msg("⛏ Новая лопата: "+n.n);save();render()}};
-$("bBag").onclick=()=>{if(S.bag<BAG_MAX&&S.coins>=bagPrice()){S.coins-=bagPrice();S.bag++;msg("🎒 Рюкзак расширен");save();render()}};
+$("bSell").onclick=()=>{const v=S.cats.reduce((a,c)=>a+c.v,0);if(!v)return;const n=S.cats.length;S.coins=Math.min(MAXV,S.coins+v);S.totalEarned=Math.min(MAXV,S.totalEarned+v);S.cats=[];msg("💰 Продано! +"+fmt(v));sellSound(n);save();render()};
+$("bShovel").onclick=()=>{const n=SHOVELS[S.shovel+1];if(n&&S.coins>=n.price){S.coins-=n.price;S.shovel++;hp=null;msg("⛏ Новая лопата: "+n.n);shovelSound();save();render()}};
+$("bMax").onclick=()=>{
+  let k=0;
+  while(S.shovel+1<SHOVELS.length&&S.coins>=SHOVELS[S.shovel+1].price){S.coins-=SHOVELS[S.shovel+1].price;S.shovel++;k++}
+  if(k){hp=null;msg("⛏ Куплено лопат: "+k+". Теперь: "+SHOVELS[S.shovel].n);shovelSound();save();render()}
+};
+$("bBag").onclick=()=>{if(S.bag<BAG_MAX&&S.coins>=bagPrice()){S.coins-=bagPrice();S.bag++;msg("🎒 Рюкзак расширен");bagSound();save();render()}};
 $("saveScore").onclick=()=>{void saveLeaderboardScore()};
 $("refreshScores").onclick=()=>{void refreshLeaderboard()};
 document.querySelectorAll("[data-score]").forEach(button=>button.addEventListener("click",()=>{
@@ -450,7 +636,7 @@ $("reset").onclick=()=>{
   else{armed=true;$("reset").textContent="Нажми ещё раз, чтобы стереть всё";armTimer=setTimeout(()=>{armed=false;$("reset").textContent="Сбросить прогресс"},3000)}
 };
 
-/* ввод: удержание, мышь/палец/клавиатура */
+/* ввод: удержание, мышь/палец/клавиатура. Скорость ограничена внутри dig() */
 let timer=null;
 const stop=()=>{if(timer!==null){clearInterval(timer);timer=null}};
 const blk=$("block");
@@ -458,7 +644,7 @@ blk.addEventListener("pointerdown",e=>{
   e.preventDefault();
   stop();
   dig();
-  timer=setInterval(dig,250);
+  timer=setInterval(dig,10);
 });
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>blk.addEventListener(ev,stop));
 window.addEventListener("pointerup",stop);
@@ -468,9 +654,36 @@ blk.addEventListener("contextmenu",e=>e.preventDefault());
 blk.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){
     e.preventDefault();
-    if(!e.repeat)dig();
+    dig();
   }
 });
+/* без выделения текста и перетаскивания (кроме поля ника) */
+const inField=e=>{const t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);return !!(t&&t.closest&&t.closest("input,textarea"))};
+document.addEventListener("selectstart",e=>{if(!inField(e))e.preventDefault()});
+document.addEventListener("dragstart",e=>{if(!inField(e))e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(!inField(e)&&e.target&&e.target.closest&&e.target.closest("#block"))e.preventDefault()});
+
+/* ===== перенос прогресса ===== */
+const encSave=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function parseSave(text){
+  text=String(text||"").trim().replace(/^["']|["']$/g,"");
+  let o=null;
+  try{o=JSON.parse(text)}catch(e){try{o=JSON.parse(decodeURIComponent(escape(atob(text))))}catch(e2){}}
+  if(typeof o==="string"){try{o=JSON.parse(o)}catch(e){o=null}}
+  return o&&typeof o==="object"&&!Array.isArray(o)&&("coins" in o||"shovel" in o||"depth" in o)?o:null;
+}
+$("bExport").onclick=()=>{
+  const box=$("saveBox");box.value=encSave();box.focus();box.select();
+  let ok=false;try{ok=document.execCommand&&document.execCommand("copy")}catch(e){}
+  $("saveMsg").textContent=ok?"Код скопирован. Вставь его в новой версии и нажми «Загрузить код».":"Скопируй код из поля (выдели всё и скопируй).";
+};
+$("bImport").onclick=()=>{
+  const o=parseSave($("saveBox").value);
+  if(!o){$("saveMsg").textContent="Не получилось прочитать код. Проверь, что скопировал его целиком.";return}
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){$("saveMsg").textContent="Браузер не даёт сохранить прогресс.";return}
+  S=load();hp=null;save();render();$("saveBox").value="";
+  $("saveMsg").textContent="Прогресс загружен: "+fmt(S.coins)+" 💰, лопата №"+(S.shovel+1)+".";
+};
 render();
 void connectLeaderboard();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("./sw.js").catch(()=>{})}catch(e){}})}
