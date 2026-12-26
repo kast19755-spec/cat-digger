@@ -319,6 +319,13 @@ body.disco{animation:disco 2.4s linear infinite}
   </section>
 
   <section class="card">
+    <h2>🌐 Язык игры</h2>
+    <div class="sub">Перевод делает Google Переводчик: нужен интернет</div>
+    <div class="chips"><button id="bLang" type="button">🌍 Выбрать язык</button><button id="bRu" type="button" translate="no">🇷🇺 Вернуть русский</button></div>
+    <div id="gtbox"></div>
+  </section>
+
+  <section class="card">
     <h2>🎡 Колесо удачи</h2>
     <div class="row"><span id="wheelText">Крути раз в 10 минут</span><button id="bWheel" type="button">Крутить</button></div>
   </section>
@@ -1078,14 +1085,32 @@ $("bBubbles").onclick=newBubbles;newBubbles();
   chip("colors","🗑",()=>{const c=cv.getContext&&cv.getContext("2d");if(c)c.clearRect(0,0,cv.width,cv.height)});
 })();
 drawChips();
+/* язык: Google Переводчик переводит всю страницу на выбранный язык */
+function loadTranslator(){
+  if(document.getElementById("gtScript"))return;
+  window.googleTranslateElementInit=function(){$("gtbox").textContent="";new google.translate.TranslateElement({pageLanguage:"ru",autoDisplay:false},"gtbox")};
+  const sc=document.createElement("script");sc.id="gtScript";sc.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  sc.onerror=()=>{sc.remove();$("gtbox").textContent="Переводчик не загрузился. Проверь интернет."};
+  $("gtbox").textContent="Загружаю список языков…";document.head.appendChild(sc);
+}
+$("bLang").onclick=()=>{try{localStorage.setItem("catdigger_gt","1")}catch(e){}loadTranslator()};
+$("bRu").onclick=()=>{
+  try{localStorage.removeItem("catdigger_gt")}catch(e){}
+  const past="googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+  document.cookie=past;document.cookie=past+";domain="+location.hostname;document.cookie=past+";domain=."+location.hostname;
+  flushSave();location.reload();
+};
+try{if(localStorage.getItem("catdigger_gt")==="1")setTimeout(loadTranslator,0)}catch(e){}
 /* вкладки */
-const TAB_OF={"🎒":"shop","🛒":"shop","⚡":"shop","🌍":"worlds","📜":"fun","🎣":"fun","🏠":"fun","📦":"fun","🧪":"fun","❌":"fun","🧠":"fun","🌱":"fun","🎹":"fun","🎆":"fun","✨":"col","❄":"joy","🎵":"joy","🔨":"fun","🏁":"fun","✊":"fun","➗":"fun","🥠":"joy","🫧":"joy","🖌":"joy","🎩":"joy","🎡":"fun","🏺":"col","🐾":"col","📖":"col","🎨":"col","🏆":"col","📊":"col","💾":"more","Ка":"more"};
+const TAB_OF={"🎒":"shop","🛒":"shop","⚡":"shop","🌍":"worlds","📜":"fun","🎣":"fun","🏠":"fun","📦":"fun","🧪":"fun","❌":"fun","🧠":"fun","🌱":"fun","🎹":"fun","🎆":"fun","✨":"col","❄":"joy","🌐":"more","🎵":"joy","🔨":"fun","🏁":"fun","✊":"fun","➗":"fun","🥠":"joy","🫧":"joy","🖌":"joy","🎩":"joy","🎡":"fun","🏺":"col","🐾":"col","📖":"col","🎨":"col","🏆":"col","📊":"col","💾":"more","Ка":"more"};
 let tab="shop";
 function setTab(t){
   tab=t;
   document.querySelectorAll("main > .card, main > section").forEach(el=>{
     const h=el.querySelector("h2");if(!h)return;
-    const g=h.id==="leaderboardTitle"?"more":TAB_OF[[...h.textContent.trim()].slice(0,h.textContent.trim().startsWith("Ка")?2:1).join("")];
+    /* вкладку запоминаем сразу, пока заголовок ещё не переведён */
+    if(!el.dataset.g)el.dataset.g=(h.id==="leaderboardTitle"?"more":TAB_OF[[...h.textContent.trim()].slice(0,h.textContent.trim().startsWith("Ка")?2:1).join("")])||"";
+    const g=el.dataset.g;
     if(g)el.classList.toggle("tabhide",g!==t);
   });
   $("reset").classList.toggle("tabhide",t!=="more");
